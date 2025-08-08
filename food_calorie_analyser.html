@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Calorie Analyzer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .upload-section.dragover {
+            border-color: #764ba2;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .image-preview {
+            text-align: center;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .preview-img {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .analysis-section {
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .table-container {
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 800px;
+        }
+
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .editable {
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 5px;
+            width: 70px;
+            text-align: center;
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .readonly {
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-reset {
+            background: linear-gradient(45deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .slide-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-out {
+            animation: slideOut 0.5s ease forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .confidence-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .confidence-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .confidence-low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .upload-section {
+                padding: 30px 20px;
+            }
+            
+            .editable {
+                width: 60px;
+            }
+            
+            .action-buttons {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-container {
+                margin: 5px;
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .upload-section {
+                padding: 20px 15px;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+                font-size: 0.9rem;
+            }
+            
+            .editable {
+                width: 50px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header">
+                <h1>🍎 Food Calorie Analyzer</h1>
+                <p>Upload food images to get detailed calorie breakdowns</p>
+            </div>
+
+            <div class="slide-container">
+                <div class="upload-section" id="uploadSection">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">Drag & drop your food image here</div>
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                        Choose Image
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                </div>
+
+                <div class="image-preview" id="imagePreview">
+                    <img id="previewImg" class="preview-img" alt="Food preview">
+                    <br>
+                    <button class="analyze-btn" onclick="analyzeImage()">🔍 Analyze Food</button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing food image... This may take a few moments.</p>
+                </div>
+
+                <div id="errorContainer"></div>
+
+                <div class="analysis-section" id="analysisSection">
+                    <h2 class="section-title">✏️ Food Items & Manual Corrections</h2>
+                    <div class="table-container">
+                        <table id="editTable" class="table-responsive">
+                            <thead>
+                                <tr>
+                                    <th>Food Item</th>
+                                    <th>Quantity (g)</th>
+                                    <th>Calories</th>
+                                    <th>Protein (g)</th>
+                                    <th>Carbs (g)</th>
+                                    <th>Fat (g)</th>
+                                    <th>Fiber (g)</th>
+                                    <th>Sugar (g)</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="editTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-save" onclick="saveAnalysis()">💾 Save Analysis</button>
+                        <button class="btn btn-next" onclick="nextImage()">➡️ Next Image</button>
+                        <button class="btn btn-reset" onclick="resetAnalyzer()">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentImageData = null;
+        let analysisData = [];
+        let currentFile = null;
+        let mealTotalCalories = 0;
+        let mealTotalProtein = 0;
+        let mealTotalCarbs = 0;
+        let mealTotalFat = 0;
+        let mealTotalFiber = 0;
+        let mealTotalSugar = 0;
+
+        // File input handling
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+
+        fileInput.addEventListener('change', handleFileSelect);
+        uploadSection.addEventListener('click', (e) => {
+            if (e.target === uploadSection || e.target.classList.contains('upload-icon') || e.target.classList.contains('upload-text')) {
+                fileInput.click();
+            }
+        });
+        uploadSection.addEventListener('dragover', handleDragOver);
+        uploadSection.addEventListener('dragleave', handleDragLeave);
+        uploadSection.addEventListener('drop', handleDrop);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processImage(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                processImage(file);
+            }
+        }
+
+        function processImage(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('Please select an image file');
+                return;
+            }
+
+            currentFile = file;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImageData = e.target.result;
+                showImagePreview(e.target.result);
+                clearError();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showImagePreview(src) {
+            const preview = document.getElementById('imagePreview');
+            const img = document.getElementById('previewImg');
+            img.src = src;
+            preview.style.display = 'block';
+        }
+
+        function analyzeImage() {
+            if (!currentFile) {
+                showError('Please select an image first');
+                return;
+            }
+
+            console.log('Starting analysis...');
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analysisSection').style.display = 'none';
+            clearError();
+
+            const formData = new FormData();
+            formData.append('image', currentFile);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                processBackendData(data.analysis);
+                showSuccess('Analysis completed successfully!');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Analysis failed: ' + error.message);
+                document.getElementById('loading').style.display = 'none';
+            });
+        }
+
+        function processBackendData(analysis) {
+            console.log('Processing analysis:', analysis);
+            
+            analysisData = analysis.food_items.map(item => ({
+                name: item.name || 'Unknown Food',
+                quantity: item.estimated_grams || 0,
+                calories: item.estimated_calories || 0,
+                confidence: item.confidence_level || 'Unknown',
+                protein: Math.round((item.estimated_calories || 0) * 0.15 / 4), // Estimate protein
+                carbs: Math.round((item.estimated_calories || 0) * 0.55 / 4), // Estimate carbs
+                fat: Math.round((item.estimated_calories || 0) * 0.30 / 9), // Estimate fat
+                fiber: Math.round((item.estimated_calories || 0) * 0.10 / 2), // Estimate fiber
+                sugar: Math.round((item.estimated_calories || 0) * 0.05 / 4), // Estimate sugar
+                preparation_notes: item.preparation_notes || '',
+                nutritional_highlights: item.nutritional_highlights || ''
+            }));
+
+            mealTotalCalories = analysis.total_calories || 0;
+            mealTotalProtein = analysis.macronutrients?.protein || 0;
+            mealTotalCarbs = analysis.macronutrients?.carbohydrates || 0;
+            mealTotalFat = analysis.macronutrients?.fats || 0;
+            mealTotalFiber = analysis.macronutrients?.fiber || 0;
+            mealTotalSugar = analysis.macronutrients?.sugar || 0;
+
+            populateTables();
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('analysisSection').style.display = 'block';
+        }
+
+        function populateTables() {
+            const editBody = document.getElementById('editTableBody');
+            editBody.innerHTML = '';
+
+            // Populate editable table with food items
+            analysisData.forEach((item, index) => {
+                const confidenceClass = item.confidence === 'High' ? 'confidence-high' : 
+                                      item.confidence === 'Medium' ? 'confidence-medium' : 'confidence-low';
+                
+                const editRow = `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td><input type="number" class="editable" value="${item.quantity}" onchange="updateNutrition(${index}, this.value, 'quantity')"></td>
+                        <td><input type="number" class="editable" value="${item.calories}" onchange="updateItem(${index}, 'calories', this.value)"></td>
+                        <td><input type="number" class="editable" value="${item.protein}" step="0.1" onchange="updateItem(${index}, 'protein', this.value)"></td>
+                        <td><input type="number" class="editable" value="${item.carbs}" step="0.1" onchange="updateItem(${index}, 'carbs', this.value)"></td>
+                        <td><input type="number" class="editable" value="${item.fat}" step="0.1" onchange="updateItem(${index}, 'fat', this.value)"></td>
+                        <td><input type="number" class="editable" value="${item.fiber}" step="0.1" onchange="updateItem(${index}, 'fiber', this.value)"></td>
+                        <td><input type="number" class="editable" value="${item.sugar}" step="0.1" onchange="updateItem(${index}, 'sugar', this.value)"></td>
+                        <td><span class="confidence-badge ${confidenceClass}">${item.confidence}</span></td>
+                    </tr>
+                `;
+                editBody.innerHTML += editRow;
+            });
+
+            updateTotals();
+        }
+
+        function updateItem(index, field, value) {
+            analysisData[index][field] = parseFloat(value) || 0;
+            updateTotals();
+        }
+
+        function updateNutrition(index, newQuantity, field) {
+            const oldQuantity = analysisData[index].quantity || 1;
+            const multiplier = newQuantity / oldQuantity;
+
+            analysisData[index].quantity = parseInt(newQuantity) || 0;
+            analysisData[index].calories = Math.round(analysisData[index].calories * multiplier);
+            analysisData[index].protein = Math.round(analysisData[index].protein * multiplier * 10) / 10;
+            analysisData[index].carbs = Math.round(analysisData[index].carbs * multiplier * 10) / 10;
+            analysisData[index].fat = Math.round(analysisData[index].fat * multiplier * 10) / 10;
+            analysisData[index].fiber = Math.round(analysisData[index].fiber * multiplier * 10) / 10;
+            analysisData[index].sugar = Math.round(analysisData[index].sugar * multiplier * 10) / 10;
+
+            const editRow = document.getElementById('editTableBody').children[index];
+            if (editRow) {
+                editRow.children[2].querySelector('input').value = analysisData[index].calories;
+                editRow.children[3].querySelector('input').value = analysisData[index].protein;
+                editRow.children[4].querySelector('input').value = analysisData[index].carbs;
+                editRow.children[5].querySelector('input').value = analysisData[index].fat;
+                editRow.children[6].querySelector('input').value = analysisData[index].fiber;
+                editRow.children[7].querySelector('input').value = analysisData[index].sugar;
+            }
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let totalCalories = 0, totalProtein = 0, totalCarbs = 0, totalFat = 0, totalFiber = 0, totalSugar = 0;
+
+            analysisData.forEach(item => {
+                totalCalories += item.calories || 0;
+                totalProtein += item.protein || 0;
+                totalCarbs += item.carbs || 0;
+                totalFat += item.fat || 0;
+                totalFiber += item.fiber || 0;
+                totalSugar += item.sugar || 0;
+            });
+
+            const editTableBody = document.getElementById('editTableBody');
+            const existingTotalRow = editTableBody.querySelector('.total-row');
+            
+            if (existingTotalRow) {
+                existingTotalRow.remove();
+            }
+
+            const totalRow = `
+                <tr class="total-row">
+                    <td><strong>TOTAL</strong></td>
+                    <td><strong>-</strong></td>
+                    <td><strong>${Math.round(totalCalories)}</strong></td>
+                    <td><strong>${Math.round(totalProtein * 10) / 10}</strong></td>
+                    <td><strong>${Math.round(totalCarbs * 10) / 10}</strong></td>
+                    <td><strong>${Math.round(totalFat * 10) / 10}</strong></td>
+                    <td><strong>${Math.round(totalFiber * 10) / 10}</strong></td>
+                    <td><strong>${Math.round(totalSugar * 10) / 10}</strong></td>
+                    <td><strong>-</strong></td>
+                </tr>
+            `;
+            editTableBody.innerHTML += totalRow;
+        }
+
+        function saveAnalysis() {
+            const analysisResult = {
+                timestamp: new Date().toISOString(),
+                image: currentImageData,
+                analysis: [...analysisData],
+                totals: {
+                    calories: mealTotalCalories,
+                    protein: mealTotalProtein,
+                    carbs: mealTotalCarbs,
+                    fat: mealTotalFat,
+                    fiber: mealTotalFiber,
+                    sugar: mealTotalSugar
+                }
+            };
+
+            if (!window.savedAnalyses) {
+                window.savedAnalyses = [];
+            }
+            window.savedAnalyses.push(analysisResult);
+
+            showSuccess(`Analysis saved successfully! Total analyses saved: ${window.savedAnalyses.length}`);
+            console.log('Saved analysis:', analysisResult);
+        }
+
+        function nextImage() {
+            const container = document.querySelector('.slide-container');
+            container.classList.add('slide-out');
+
+            setTimeout(() => {
+                resetAnalyzer();
+                container.classList.remove('slide-out');
+            }, 500);
+        }
+
+        function resetAnalyzer() {
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('analysisSection').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            currentImageData = null;
+            currentFile = null;
+            analysisData = [];
+            clearError();
+            clearSuccess();
+        }
+
+        function showError(message) {
+            clearError();
+            const errorContainer = document.getElementById('errorContainer');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            errorContainer.appendChild(errorDiv);
+            console.error('Error:', message);
+        }
+
+        function showSuccess(message) {
+            clearSuccess();
+            const errorContainer = document.getElementById('errorContainer');
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            errorContainer.appendChild(successDiv);
+            console.log('Success:', message);
+        }
+
+        function clearError() {
+            const errorContainer = document.getElementById('errorContainer');
+            const errorMessages = errorContainer.querySelectorAll('.error-message');
+            errorMessages.forEach(msg => msg.remove());
+        }
+
+        function clearSuccess() {
+            const errorContainer = document.getElementById('errorContainer');
+            const successMessages = errorContainer.querySelectorAll('.success-message');
+            successMessages.forEach(msg => msg.remove());
+        }
+
+        // Add console logging for debugging
+        console.log('Food Calorie Analyzer initialized');
+    </script>
+</body>
+</html>
